@@ -58,7 +58,7 @@ This is a recommendation, not a statement that these services are already provis
 - [x] Navy, royal-blue, white and gold shared design system.
 - [x] Responsive public homepage and navigation.
 - [x] Public informational routes for platform, users, institutions and policies.
-- [x] Account-entry screens with honest not-yet-connected notices; they do not submit credentials.
+- [x] Account-entry screens with honest not-yet-connected notices; they do not submit credentials.\n- [x] Initial student, teacher, tutor, school and administrator dashboard layout previews with empty states and no fabricated account data.
 - [x] Updated PWA metadata, app icon and service-worker cache namespace.
 - [x] README and architecture notes.
 - [ ] Dashboard layout review and full mobile/browser QA.
