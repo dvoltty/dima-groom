@@ -209,6 +209,28 @@ create table if not exists public.meetings (
 );
 create index if not exists meetings_institution_schedule_idx on public.meetings(institution_id,scheduled_start);
 
+create or replace function public.is_meeting_staff(target_meeting uuid)
+returns boolean language sql stable security definer
+set search_path = public, pg_temp
+as $
+  select exists (
+    select 1 from public.meetings mt
+    join public.institution_memberships im on im.institution_id = mt.institution_id
+    where mt.id = target_meeting and im.user_id = auth.uid()
+      and im.status = 'active' and im.role in ('owner','admin','educator')
+  );
+$;
+
+create or replace function public.is_meeting_participant(target_meeting uuid)
+returns boolean language sql stable security definer
+set search_path = public, pg_temp
+as $
+  select exists (
+    select 1 from public.meeting_participants mp
+    where mp.meeting_id = target_meeting and mp.user_id = auth.uid()
+  );
+$;
+
 create table if not exists public.meeting_participants (
   id uuid primary key default gen_random_uuid(),
   meeting_id uuid not null references public.meetings(id) on delete cascade,
@@ -363,8 +385,25 @@ with check (learner_id=auth.uid() and status='in_progress' and exists(
     and (e.available_from is null or e.available_from<=now())
     and (e.available_until is null or e.available_until>=now())
 ));
-create policy "attempts_submit_own" on public.exam_attempts for update to authenticated
-using (learner_id=auth.uid() and status='in_progress') with check (learner_id=auth.uid() and status in ('in_progress','submitted'));
+-- Learners submit an attempt through this narrowly scoped RPC; they cannot rewrite
+-- attempt ownership, exam linkage, start time or result fields directly.
+create or replace function public.submit_exam_attempt(target_attempt uuid)
+returns void language plpgsql security definer
+set search_path = public, pg_temp
+as $
+begin
+  if auth.uid() is null then
+    raise exception 'Authentication required';
+  end if;
+  update public.exam_attempts
+    set status='submitted', submitted_at=now()
+    where id=target_attempt and learner_id=auth.uid() and status='in_progress';
+  if not found then
+    raise exception 'Attempt not found or already submitted';
+  end if;
+end;
+$;
+grant execute on function public.submit_exam_attempt(uuid) to authenticated;
 
 create policy "answers_read_self_or_staff" on public.exam_answers for select to authenticated
 using (exists(select 1 from public.exam_attempts a where a.id=attempt_id and
@@ -380,14 +419,14 @@ using (exists(select 1 from public.exam_attempts a join public.exams e on e.id=a
   where a.id=attempt_id and (a.learner_id=auth.uid() or public.is_institution_educator(e.institution_id))));
 
 create policy "meetings_read_participants_or_staff" on public.meetings for select to authenticated
-using (public.is_institution_educator(institution_id) or exists(select 1 from public.meeting_participants p where p.meeting_id=id and p.user_id=auth.uid()));
+using (public.is_meeting_staff(id) or public.is_meeting_participant(id));
 create policy "meetings_manage_staff" on public.meetings for all to authenticated
 using (public.is_institution_educator(institution_id)) with check (public.is_institution_educator(institution_id) and created_by=auth.uid());
 create policy "meeting_participants_read_self_or_staff" on public.meeting_participants for select to authenticated
-using (user_id=auth.uid() or exists(select 1 from public.meetings m where m.id=meeting_id and public.is_institution_educator(m.institution_id)));
+using (user_id=auth.uid() or public.is_meeting_staff(meeting_id));
 create policy "meeting_participants_manage_staff" on public.meeting_participants for all to authenticated
-using (exists(select 1 from public.meetings m where m.id=meeting_id and public.is_institution_educator(m.institution_id)))
-with check (exists(select 1 from public.meetings m where m.id=meeting_id and public.is_institution_educator(m.institution_id)));
+using (public.is_meeting_staff(meeting_id))
+with check (public.is_meeting_staff(meeting_id));
 
 create policy "library_read_member_or_staff" on public.library_resources for select to authenticated
 using (public.is_institution_educator(institution_id) or (is_published and public.is_institution_member(institution_id)));
@@ -408,7 +447,9 @@ grant select, insert, update on public.assignments, public.assignment_submission
 grant select, insert, update on public.assignment_grades to authenticated;
 grant select, insert, update on public.exams, public.exam_questions, public.exam_options to authenticated;
 grant select on public.exam_answer_keys, public.exam_results to authenticated;
-grant select, insert, update on public.exam_attempts, public.exam_answers to authenticated;
+grant select, insert on public.exam_attempts to authenticated;
+revoke update, delete on public.exam_attempts from authenticated;
+grant select, insert, update, delete on public.exam_answers to authenticated;
 grant select, insert, update on public.meetings, public.meeting_participants to authenticated;
 grant select, insert, update on public.library_resources to authenticated;
 grant select on public.notifications to authenticated;
