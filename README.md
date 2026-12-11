@@ -6,7 +6,7 @@ A digital learning and virtual collaboration platform for students, teachers, tu
 
 ## Stage 1 status
 
-The `groom-stage-1` branch contains the reworked public GROOM website, responsive design system, public information pages, PWA identity and honest account-entry screens. The public pages are static frontend content. Authentication, user accounts, database-backed dashboards, live meetings, AI, CBT, messaging and school operations are not yet connected to production services.
+The `groom-stage-1` branch contains the reworked public GROOM website, responsive design system, public information pages, PWA identity and honest account-entry screens. The public pages are static frontend content. Initial student, teacher, tutor, school and administrator dashboard shells are present as empty-state layout previews only; they are not protected or connected to user records yet. Authentication, user accounts, database-backed dashboards, live meetings, AI, CBT, messaging and school operations are not yet connected to production services.
 
 ## Frontend
 
