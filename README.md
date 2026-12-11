@@ -24,7 +24,7 @@ This repository is currently a GitHub Pages frontend. Stage 1 introduces the RIP
 - Cloudflare R2 for user-uploaded learning materials and recordings where appropriate.
 - A maintained authentication library with secure password hashing, email verification, session rotation and role-based authorization.
 - 100ms, LiveKit or Daily for real-time classrooms; final choice pending account setup and usage testing.
-- Paystack as the initial Nigeria-first payment provider, subject to merchant onboarding and education-sector pricing eligibility.
+- Payments are deliberately disabled and excluded from the initial free-access launch. Keep any future payment architecture isolated and inactive until separately authorised.
 
 No API keys, payment secrets or credentials belong in this public repository. Store secrets as Worker secrets.
 
@@ -32,12 +32,16 @@ No API keys, payment secrets or credentials belong in this public repository. St
 
 1. Stage 1 — Branding, public website, account-entry pages and dashboard shell.
 2. Stage 2 — Backend, authentication, account verification, roles and protected dashboards.
-3. Stage 3 — Courses, lessons, assignments and progress.
-4. Stage 4 — Real-time classrooms and meetings.
-5. Stage 5 — CBT and digital library.
-6. Stage 6 — AI, community, workspace and notifications.
-7. Stage 7 — Payments and institutional management.
-8. Stage 8 — Security review, testing and production deployment.
+3. Stage 3 — Role-specific dashboards and protected workspaces.
+4. Stage 4 — Courses, lessons, assignments and progress.
+5. Stage 5 — Real-time classrooms and meetings.
+6. Stage 6 — CBT, examinations, results and digital library.
+7. Stage 7 — AI, community, messaging and workspace.
+8. Stage 8 — Security review, mobile optimisation, testing and deployment.
+
+## Free launch policy
+
+All accounts, courses, classrooms, exams and available platform features are free during the initial launch. There are no pricing pages, subscriptions, premium tiers, checkout flows or payment gateway integrations. Third-party infrastructure may impose free-tier usage limits; these will be disclosed clearly. Future payment support, if ever approved, must remain disabled and hidden during this launch.
 
 ## Local preview
 
