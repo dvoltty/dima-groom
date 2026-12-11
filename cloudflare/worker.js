@@ -148,7 +148,7 @@ async function handle(request, env) {
     if ((attempts?.n || 0) >= 12) return json({ error: "Too many attempts. Please wait 15 minutes and try again." }, 429, headers);
     const user = await env.DB.prepare("SELECT id,full_name,email,requested_role,password_hash,password_salt,password_iterations,email_verified_at FROM users WHERE email=?").bind(email).first();
     const candidate = user ? await passwordHash(password, user.password_salt, user.password_iterations) : await passwordHash(password, "AAAAAAAAAAAAAAAAAAAAAA", PBKDF2_ITERATIONS);
-    if (!user || candidate.hash !== user.password_hash) {
+    if (!user || !constantTimeEqual(candidate.hash, user.password_hash)) {
       await env.DB.prepare("INSERT INTO auth_attempts (id,email_digest,ip_digest,created_at) VALUES (?,?,?,?)").bind(crypto.randomUUID(), emailDigest, ipDigest, new Date().toISOString()).run();
       return json({ error: "Email or password is incorrect." }, 401, headers);
     }
