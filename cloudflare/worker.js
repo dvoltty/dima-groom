@@ -41,9 +41,19 @@ async function passwordHash(password, saltB64, iterations = PBKDF2_ITERATIONS) {
 function validEmail(email) { return typeof email === "string" && email.length <= 254 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email); }
 function validPassword(password) { return typeof password === "string" && password.length >= 10 && password.length <= 128; }
 async function body(request) {
-  const length = Number(request.headers.get("content-length") || 0);
-  if (length > 8192) throw new Error("Request too large.");
-  return await request.json();
+  const raw = await request.text();
+  if (new TextEncoder().encode(raw).byteLength > 8192) throw new Error("Request too large.");
+  return JSON.parse(raw);
+}
+async function allowAttempt(env, email, ip, limit) {
+  const since = new Date(Date.now() - 15 * 60 * 1000).toISOString();
+  const emailDigest = await digest(email);
+  const ipDigest = await digest(ip || "unknown");
+  const count = await env.DB.prepare("SELECT COUNT(*) AS n FROM auth_attempts WHERE created_at>? AND ip_digest=?").bind(since, ipDigest).first();
+  if ((count?.n || 0) >= limit) return false;
+  await env.DB.prepare("INSERT INTO auth_attempts (id,email_digest,ip_digest,created_at) VALUES (?,?,?,?)")
+    .bind(crypto.randomUUID(), emailDigest, ipDigest, new Date().toISOString()).run();
+  return true;
 }
 async function sendMail(env, to, subject, html) {
   if (!env.RESEND_API_KEY || !env.MAIL_FROM) throw new Error("Email delivery is not configured.");
@@ -110,6 +120,8 @@ async function handle(request, env) {
     const role = String(data.role || "");
     if (fullName.length < 2 || fullName.length > 100 || !validEmail(email) || !validPassword(password) || !ALLOWED_ROLES.has(role) || data.acceptTerms !== true)
       return json({ error: "Check your details. Use a valid email, a password of at least 10 characters and accept the terms." }, 400, headers);
+    if (!await allowAttempt(env, email, request.headers.get("CF-Connecting-IP"), 6))
+      return json({ error: "Too many account requests. Please wait 15 minutes and try again." }, 429, headers);
     if (!env.RESEND_API_KEY || !env.MAIL_FROM || !env.APP_ORIGIN) return json({ error: "Account creation is temporarily unavailable while secure email verification is being configured." }, 503, headers);
     const id = crypto.randomUUID(), now = new Date().toISOString(), pw = await passwordHash(password);
     try {
@@ -173,6 +185,8 @@ async function handle(request, env) {
     let data; try { data = await body(request); } catch { return json({ error: "Invalid request." }, 400, headers); }
     const email = String(data.email || "").trim().toLowerCase();
     if (!validEmail(email)) return json({ error: "Enter a valid email address." }, 400, headers);
+    if (!await allowAttempt(env, email, request.headers.get("CF-Connecting-IP"), 6))
+      return json({ error: "Too many recovery requests. Please wait 15 minutes and try again." }, 429, headers);
     if (!env.RESEND_API_KEY || !env.MAIL_FROM || !env.APP_ORIGIN) return json({ error: "Password recovery is temporarily unavailable while secure email delivery is being configured." }, 503, headers);
     const user = await env.DB.prepare("SELECT id,full_name,email FROM users WHERE email=? AND email_verified_at IS NOT NULL").bind(email).first();
     if (user) { try { await issueEmailToken(env, user, "password_reset"); } catch { return json({ error: "We could not send the recovery email. Please try again later." }, 503, headers); } }
