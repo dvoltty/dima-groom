@@ -13,7 +13,7 @@ self.addEventListener("activate",event=>{
 self.addEventListener("fetch",event=>{
   const request=event.request,url=new URL(request.url);
   if(request.method!=="GET"||url.origin!==self.location.origin)return;
-  if(/\/(auth|app)\.html$/.test(url.pathname)||url.pathname.endsWith("/assets/ripple-config.js")||url.pathname.includes("/api/")){
+  if(/\/(auth|app|reset-password)\.html$/.test(url.pathname)||url.pathname.endsWith("/assets/ripple-config.js")||url.pathname.includes("/api/")){
     event.respondWith(fetch(request));
     return;
   }

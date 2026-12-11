@@ -4,9 +4,10 @@ This phase adds the first account-access implementation. It is designed for the 
 
 ## Included in this branch
 
-- `auth.html`: responsive sign-in, account registration, six-digit email confirmation and password-reset UI.
+- `auth.html`: responsive sign-in, passwordless six-digit email-code sign-in, account registration and password-reset request.
 - `assets/auth.js`: Supabase Auth client integration. The Turnstile token is passed to Supabase Auth as its `captchaToken`; the token is not treated as an OTP.
 - `app.html` and `assets/app.js`: protected starter account page, session check, profile read and sign-out.
+- `reset-password.html` and `assets/reset-password.js`: secure password update after a valid recovery session.
 - `assets/ripple-config.js`: public browser configuration placeholders only.
 - `supabase/migrations/001_initial_identity.sql`: profiles, institutions, memberships, platform roles, trigger and initial row-level security policies.
 
@@ -32,9 +33,9 @@ This phase adds the first account-access implementation. It is designed for the 
 2. Configure the template to display the one-time code using `{{ .Token }}` (not only a confirmation URL).
 3. Ensure email confirmations are enabled and the email provider is configured for production delivery.
 4. Add the deployed RIPPLE URL to Authentication → URL Configuration → Site URL and allowed redirect URLs.
-5. The app submits the six-digit code with `verifyOtp({ email, token, type: 'signup' })`.
+5. Signup confirmation uses `verifyOtp({ email, token, type: 'signup' })`. Passwordless sign-in uses `signInWithOtp` followed by `verifyOtp({ email, token, type: 'email' })`.
 
-Six-digit signup verification is separate from Turnstile. Turnstile checks automated abuse; the email OTP proves access to the email address.
+Six-digit email verification/sign-in is separate from Turnstile. Turnstile checks automated abuse; the email OTP proves access to the email address. Password-based sign-in is also available.
 
 ### 4. Apply the database migration
 
@@ -44,10 +45,10 @@ The Auth trigger creates a profile row when a new Supabase Auth user is created.
 
 ### 5. Configure URLs and deploy
 
-- Set `appUrl` in `assets/ripple-config.js` to the final HTTPS origin, without a trailing slash.
+- Set `appUrl` in `assets/ripple-config.js` to the full public site base URL without a trailing slash. For a GitHub Pages project site, include the repository path, for example `https://OWNER.github.io/dima-groom`.
 - Deploy the repository branch to a preview/staging URL before production.
 - Add the preview and production hostnames to the Turnstile widget and Supabase redirect allowlist.
-- Confirm the PWA service worker does not cache authenticated pages or API responses. The current service worker only caches same-origin GET resources; review this before adding authenticated server routes.
+- The service worker excludes `auth.html`, `app.html`, `reset-password.html`, runtime config and API paths from its cache.
 
 ## Security boundaries
 
@@ -55,7 +56,7 @@ The Auth trigger creates a profile row when a new Supabase Auth user is created.
 - Never expose Supabase service-role keys, Turnstile secrets, Paystack secrets, LiveKit API secrets or email provider secrets.
 - Browser metadata `requested_account_type` is only a request/preference. It is not an authorization role. Actual institution membership and platform roles are managed server-side.
 - The initial migration does not implement course, exam, payments, chat or conferencing tables.
-- The starter dashboard is not yet a student/teacher/admin feature dashboard; it is a protected session/profile shell.
+- The starter dashboard is not yet a student/teacher/admin feature dashboard; it is a protected session/profile shell. Password reset and six-digit email-code sign-in require the matching Supabase email templates and redirect allowlist.
 - Email provider rate limits, sender-domain authentication and deliverability must be configured before inviting real users.
 
 ## Validation still required
