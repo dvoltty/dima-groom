@@ -38,6 +38,12 @@ async function passwordHash(password, saltB64, iterations = PBKDF2_ITERATIONS) {
   const bits = await crypto.subtle.deriveBits({ name: "PBKDF2", hash: "SHA-256", salt, iterations }, key, 256);
   return { hash: hex(bits), salt: b64(salt), iterations };
 }
+function constantTimeEqual(a, b) {
+  if (typeof a !== "string" || typeof b !== "string" || a.length !== b.length) return false;
+  let difference = 0;
+  for (let i = 0; i < a.length; i++) difference |= a.charCodeAt(i) ^ b.charCodeAt(i);
+  return difference === 0;
+}
 function validEmail(email) { return typeof email === "string" && email.length <= 254 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email); }
 function validPassword(password) { return typeof password === "string" && password.length >= 10 && password.length <= 128; }
 async function body(request) {
