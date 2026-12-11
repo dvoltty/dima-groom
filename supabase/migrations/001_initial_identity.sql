@@ -136,7 +136,9 @@ for select to authenticated using (user_id = auth.uid());
 
 -- No browser-facing INSERT/DELETE policies are granted for profiles, institutions or platform_roles.
 -- Provision initial platform administrators and institution owners with a trusted admin process.
-grant select, update on public.profiles to authenticated;
+revoke insert, update, delete on public.profiles from authenticated;
+grant select on public.profiles to authenticated;
+grant update (display_name, avatar_url) on public.profiles to authenticated;
 grant select on public.institutions to authenticated;
 grant select, insert, update, delete on public.institution_memberships to authenticated;
 grant select on public.platform_roles to authenticated;

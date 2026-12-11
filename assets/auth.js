@@ -70,7 +70,7 @@
         const {error}=await client.auth.resetPasswordForEmail(email,{redirectTo:cfg.appUrl?cfg.appUrl.replace(/\/$/,"")+"/reset-password.html":undefined,captchaToken:captcha});
         if(error)throw error;setMessage("If an account exists for that address, a password-reset email has been sent.","success");
       }else{
-        const {error}=await client.auth.signInWithPassword({email,password:$("password").value,captchaToken:captcha});
+        const {error}=await client.auth.signInWithPassword({email,password:$("password").value,options:{captchaToken:captcha}});
         if(error)throw error;window.location.assign("./app.html");return;
       }
     }catch(error){setMessage(error.message||"Unable to complete that request.","error");}
