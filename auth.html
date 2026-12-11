@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#071a35">
+  <meta name="description" content="Create your RIPPLE by DIMA account or sign in to continue learning, teaching and collaborating.">
+  <title>Account access — RIPPLE by DIMA</title>
+  <link rel="icon" type="image/svg+xml" href="./app-icon.svg">
+  <link rel="stylesheet" href="./assets/auth.css">
+  <script src="./assets/ripple-config.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script defer src="./assets/auth.js"></script>
+</head>
+<body>
+  <main class="auth-shell">
+    <a class="brand" href="./"><img src="./assets/ripple-mark.svg" alt=""><span>RIPPLE<small>BY DIMA · LEARN. CONNECT. GROW.</small></span></a>
+    <section class="auth-card" aria-labelledby="auth-title">
+      <div class="eyebrow">YOUR LEARNING JOURNEY STARTS HERE</div>
+      <h1 id="auth-title">Welcome to RIPPLE.</h1>
+      <p class="intro">Create your account or sign in to access your learning space.</p>
+      <div class="tabs" role="tablist" aria-label="Account options">
+        <button class="tab active" id="login-tab" type="button" role="tab" aria-selected="true" data-mode="login">Sign in</button>
+        <button class="tab" id="signup-tab" type="button" role="tab" aria-selected="false" data-mode="signup">Create account</button>
+      </div>
+      <div id="config-warning" class="notice warning" hidden>Account services are not configured yet. Add your Supabase project URL, public anon key and Turnstile site key in <code>assets/ripple-config.js</code>, then complete the dashboard setup in the guide.</div>
+      <form id="auth-form" novalidate>
+        <div id="name-fields" class="field-grid" hidden>
+          <label>Full name<input id="full-name" name="fullName" autocomplete="name" maxlength="100" placeholder="Your full name"></label>
+          <label>Account type<select id="account-type" name="accountType"><option value="learner">Student / Learner</option><option value="educator">Teacher / Educator</option><option value="guardian">Parent / Guardian</option></select></label>
+        </div>
+        <label>Email address<input id="email" name="email" type="email" autocomplete="email" required maxlength="254" placeholder="you@example.com"></label>
+        <label id="password-label">Password<input id="password" name="password" type="password" autocomplete="current-password" minlength="8" required placeholder="At least 8 characters"></label>
+        <div id="otp-field" hidden><label for="otp">Six-digit email verification code</label><input id="otp" name="otp" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" placeholder="000000"></div>
+        <div id="turnstile-wrap" class="captcha-wrap"><div id="turnstile-widget"></div><p class="hint">Human verification protects account access from automated abuse.</p></div>
+        <button class="submit" id="submit-button" type="submit">Sign in</button>
+        <button class="text-button" id="forgot-button" type="button">Forgot your password?</button>
+      </form>
+      <div id="auth-message" class="notice" role="status" aria-live="polite" hidden></div>
+      <p class="fineprint">By continuing, you agree to use RIPPLE responsibly and protect your account credentials.</p>
+      <a class="back-link" href="./">← Back to RIPPLE</a>
+    </section>
+    <footer>© <span id="year"></span> DIMA · RIPPLE is being released in phases.</footer>
+  </main>
+</body>
+</html>

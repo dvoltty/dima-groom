@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#071a35"><title>My RIPPLE space — RIPPLE by DIMA</title><link rel="icon" type="image/svg+xml" href="./app-icon.svg"><link rel="stylesheet" href="./assets/auth.css"><script src="./assets/ripple-config.js"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script defer src="./assets/app.js"></script></head>
+<body><main class="auth-shell" style="width:min(100% - 32px,900px)">
+  <a class="brand" href="./"><img src="./assets/ripple-mark.svg" alt=""><span>RIPPLE<small>BY DIMA · LEARN. CONNECT. GROW.</small></span></a>
+  <section class="auth-card"><div class="eyebrow">YOUR RIPPLE SPACE</div><h1 id="welcome">Loading your space…</h1><p class="intro" id="account-status">Checking your secure account session.</p>
+    <div id="app-alert" class="notice" role="status" aria-live="polite" hidden></div>
+    <div id="dashboard-content" hidden>
+      <div class="field-grid" style="margin-top:24px">
+        <article class="module"><div class="module-icon">L</div><h3>My learning</h3><p>Your enrolled courses and learning progress will appear here as the learning module is released.</p></article>
+        <article class="module"><div class="module-icon">C</div><h3>My classroom</h3><p>Class activities, assignments and educator updates will be available here.</p></article>
+        <article class="module"><div class="module-icon">M</div><h3>My meetings</h3><p>Invitations and live sessions will appear here when conferencing is enabled.</p></article>
+        <article class="module"><div class="module-icon">P</div><h3>My profile</h3><p id="profile-summary">Your account profile.</p></article>
+      </div>
+      <button id="signout" class="submit" type="button" style="width:100%;margin-top:24px">Sign out</button>
+    </div>
+    <a class="back-link" style="margin-top:22px" href="./">← Back to RIPPLE home</a>
+  </section><footer>© <span id="year"></span> DIMA · Your account is protected by Supabase Auth and database access policies.</footer>
+</main></body></html>

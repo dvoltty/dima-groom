@@ -1,5 +1,5 @@
 const CACHE_PREFIX="ripple-shell-";
-const CACHE_NAME=CACHE_PREFIX+"v1";
+const CACHE_NAME=CACHE_PREFIX+"v2";
 const SHELL=["./","./index.html","./manifest.webmanifest","./app-icon.svg","./assets/ripple-mark.svg"];
 self.addEventListener("install",event=>{
   event.waitUntil(caches.open(CACHE_NAME).then(cache=>cache.addAll(SHELL)).catch(()=>{}));
@@ -13,6 +13,10 @@ self.addEventListener("activate",event=>{
 self.addEventListener("fetch",event=>{
   const request=event.request,url=new URL(request.url);
   if(request.method!=="GET"||url.origin!==self.location.origin)return;
+  if(/\/(auth|app)\.html$/.test(url.pathname)||url.pathname.endsWith("/assets/ripple-config.js")||url.pathname.includes("/api/")){
+    event.respondWith(fetch(request));
+    return;
+  }
   if(request.mode==="navigate"){
     event.respondWith(fetch(request).then(response=>{
       if(response.ok){const copy=response.clone();caches.open(CACHE_NAME).then(cache=>cache.put(request,copy));}
