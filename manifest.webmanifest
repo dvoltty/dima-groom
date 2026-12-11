@@ -1,0 +1,18 @@
+{
+  "name": "DIMA GROOM",
+  "short_name": "DIMA GROOM",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#633d9b",
+  "description": "DIMA GROOM website app",
+  "icons": [
+    {
+      "src": "./app-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
