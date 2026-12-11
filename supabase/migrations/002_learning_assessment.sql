@@ -221,16 +221,6 @@ as $
   );
 $;
 
-create or replace function public.is_meeting_participant(target_meeting uuid)
-returns boolean language sql stable security definer
-set search_path = public, pg_temp
-as $
-  select exists (
-    select 1 from public.meeting_participants mp
-    where mp.meeting_id = target_meeting and mp.user_id = auth.uid()
-  );
-$;
-
 create table if not exists public.meeting_participants (
   id uuid primary key default gen_random_uuid(),
   meeting_id uuid not null references public.meetings(id) on delete cascade,
@@ -241,6 +231,17 @@ create table if not exists public.meeting_participants (
   attendance_seconds integer not null default 0 check (attendance_seconds >= 0),
   unique(meeting_id,user_id)
 );
+
+create or replace function public.is_meeting_participant(target_meeting uuid)
+returns boolean language sql stable security definer
+set search_path = public, pg_temp
+as $
+  select exists (
+    select 1 from public.meeting_participants mp
+    where mp.meeting_id = target_meeting and mp.user_id = auth.uid()
+  );
+$;
+
 
 create table if not exists public.library_resources (
   id uuid primary key default gen_random_uuid(),
