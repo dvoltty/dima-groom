@@ -31,5 +31,16 @@ const verify=$("#verify-email-form");
 if(verify){const token=new URLSearchParams(location.search).get("token");const out=$("#auth-action-feedback");if(!token){out.textContent="This verification link is missing or invalid."; }else{call("/api/verify-email",{token}).then(x=>{out.textContent=x.message+" You can now sign in.";}).catch(e=>{out.textContent=e.message;});}}
 const reset=$("#reset-password-form");
 if(reset)reset.addEventListener("submit",async e=>{e.preventDefault();if(!reset.reportValidity())return;const token=new URLSearchParams(location.search).get("token"),password=reset.elements.password.value;const out=$("#auth-action-feedback");const btn=$("button[type='submit']",reset);btn.disabled=true;try{const x=await call("/api/reset-password",{token,password});out.textContent=x.message;reset.reset();}catch(err){out.textContent=err.message;}finally{btn.disabled=false;}});
-document.querySelectorAll("[data-signout]").forEach(btn=>btn.addEventListener("click",async()=>{try{await call("/api/logout",{});}finally{location.assign("./login.html");}}));
+
+const currentPage=location.pathname.split("/").pop();
+const protectedRoles={"student-dashboard.html":"student","teacher-dashboard.html":"teacher","tutor-dashboard.html":"tutor","school-dashboard.html":"school"};
+if(protectedRoles[currentPage]){
+ call("/api/me").then(({user})=>{
+  if(!user){location.replace("./login.html");return;}
+  if(user.requested_role!==protectedRoles[currentPage]){location.replace("./"+destination(user.requested_role));return;}
+  document.dispatchEvent(new CustomEvent("groom:authenticated",{detail:{user}}));
+ }).catch(()=>location.replace("./login.html"));
+}
+if(currentPage==="admin-dashboard.html"){location.replace("./login.html");}
+\ndocument.querySelectorAll("[data-signout]").forEach(btn=>btn.addEventListener("click",async()=>{try{await call("/api/logout",{});}finally{location.assign("./login.html");}}));
 })();
