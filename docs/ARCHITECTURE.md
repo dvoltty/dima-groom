@@ -22,17 +22,18 @@ The homepage describes virtual classes, video/audio meetings, screen sharing, wh
 
 | Layer | Recommended | Purpose |
 |---|---|---|
-| Frontend | Cloudflare Pages | Public site and application shell |
+| Frontend and edge runtime | Cloudflare Workers with Static Assets | Public site, application shell and same-origin API routing |
 | API | Cloudflare Workers | Trusted business logic and provider integration |
 | Relational data | Cloudflare D1 | Profiles, roles, institutions, courses, classes, exams, messages and audit events |
 | File storage | Cloudflare R2 private buckets | Course materials, submissions and recordings |
+| Room coordination | Cloudflare Durable Objects | Stateful coordination for classroom presence, room state and collaborative features where needed |
 | Authentication | Maintained Workers-compatible auth library | Password hashing, email verification, password reset, secure sessions and role checks |
 | Bot protection | Cloudflare Turnstile | Registration and abuse protection |
 | Real-time meetings | LiveKit Cloud | WebRTC rooms, audio/video, screen sharing and supported recording |
 | AI | Server-side provider adapter | AI tutor and educational generation features |
 | Email | Transactional email provider | Verification, recovery and notifications |
 
-This is a recommendation, not a statement that these services are already provisioned. The project is currently published through GitHub Pages. A Cloudflare Pages project and GROOM backend resources must be created and configured before production backend work can be tested.
+This is a recommendation, not a statement that these services are already provisioned. The project is currently published through GitHub Pages. A Cloudflare Worker deployment and GROOM backend resources must be created and configured before production backend work can be tested.
 
 ## Service options and constraints
 
