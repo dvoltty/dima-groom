@@ -19,9 +19,10 @@ The `groom-stage-1` branch contains the reworked public GROOM website, responsiv
 
 ## Recommended target architecture (not yet provisioned)
 
-- Cloudflare Pages for static frontend delivery.
+- Cloudflare Workers with Static Assets for frontend delivery and same-origin APIs.
 - Cloudflare Workers for authenticated API endpoints and server-side business logic.
 - Cloudflare D1 for relational application data, with tenant-aware access controls.
+- Cloudflare Durable Objects for per-classroom real-time coordination where required.
 - Cloudflare R2 private buckets for uploads and recordings.
 - A maintained Workers-compatible authentication library, with email delivery configured separately.
 - Cloudflare Turnstile for bot protection.
