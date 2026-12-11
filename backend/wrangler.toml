@@ -1,0 +1,18 @@
+name = "ripple-by-dima-api"
+main = "src/index.js"
+compatibility_date = "2026-11-01"
+
+# Configure secrets via `wrangler secret put ...` (never commit secret keys here):
+# - JWT_SECRET / SESSION_SECRET
+# - PAYSTACK_SECRET_KEY / FLUTTERWAVE_SECRET_KEY
+# - AI_API_KEY
+# - LIVEKIT_API_KEY / LIVEKIT_API_SECRET
+
+# [[d1_databases]]
+# binding = "DB"
+# database_name = "ripple_db"
+# database_id = "REPLACE_WITH_D1_ID"
+
+# [[r2_buckets]]
+# binding = "STORAGE"
+# bucket_name = "ripple-storage"

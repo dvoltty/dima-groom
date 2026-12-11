@@ -1,0 +1,370 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RIPPLE by DIMA — LEARN. CONNECT. GROW. | The Future of Digital Learning</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="site-header" id="top">
+    <div class="container header-inner">
+      <a class="brand" href="#home" aria-label="RIPPLE by DIMA Home">
+        <span class="brand-mark">R</span>
+        <span class="brand-text">
+          <strong>RIPPLE</strong>
+          <small>by DIMA</small>
+        </span>
+      </a>
+
+      <button class="nav-toggle" id="navToggle" aria-expanded="false" aria-label="Toggle navigation">Menu</button>
+
+      <nav class="main-nav" id="mainNav" aria-label="Primary Navigation">
+        <a href="#home">Home</a>
+        <a href="#learn">Learn</a>
+        <a href="#meet">Meet</a>
+        <a href="#ai">AI</a>
+        <a href="#exams">Exams</a>
+        <a href="#library">Library</a>
+        <a href="#schools">For Schools</a>
+        <a href="#pricing">Pricing</a>
+        <button class="btn btn-outline btn-sm" data-open-modal="auth-login">Sign In</button>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <!-- 2. Hero section -->
+    <section class="hero" id="home">
+      <div class="container hero-grid">
+        <div>
+          <p class="eyebrow">LEARN. CONNECT. GROW.</p>
+          <h1>The Future of Digital Learning</h1>
+          <p class="lead">
+            A unified educational ecosystem connecting learners, teachers, tutors, schools, and institutions with structured courses, live classrooms, CBT preparation, digital libraries, and AI study tools.
+          </p>
+          <div class="cta-row">
+            <button class="btn btn-primary" data-open-modal="auth-register">Start Learning</button>
+            <button class="btn btn-secondary" data-open-modal="auth-login">Join a Class</button>
+            <a class="btn btn-ghost" href="#learn">Explore Courses</a>
+          </div>
+          <div class="cta-subrow">
+            <button class="link-btn" data-open-modal="auth-register" data-role="Teacher">For Teachers</button>
+            <span>•</span>
+            <button class="link-btn" data-open-modal="auth-register" data-role="School">For Schools</button>
+            <span>•</span>
+            <button class="link-btn" data-open-modal="auth-register">Create Account</button>
+          </div>
+        </div>
+        <aside class="hero-card">
+          <h2>Ecosystem Status (Stage 1)</h2>
+          <p class="muted">Frontend foundation and multi-role UI scaffolds are initialized. Backend APIs, real RTC rooms, AI endpoints, and live payment webhooks are wired progressively in Stages 2–7.</p>
+          <ul class="checklist">
+            <li>Deep Navy &amp; Royal Blue Design System</li>
+            <li>Student, Teacher, School &amp; Admin Shells</li>
+            <li>Clear Service &amp; Cost Guardrails</li>
+          </ul>
+        </aside>
+      </div>
+    </section>
+
+    <!-- 3. Introduction to RIPPLE -->
+    <section class="section" id="intro">
+      <div class="container">
+        <h2>Built for Real Academic &amp; Institutional Workflows</h2>
+        <p class="section-lead">
+          RIPPLE by DIMA replaces fragmented tools with one structured environment supporting individual learners, private tutors, schools, colleges, universities, and training centres.
+        </p>
+      </div>
+    </section>
+
+    <!-- 4. Platform features -->
+    <section class="section section-alt" id="features">
+      <div class="container">
+        <h2>Core Platform Capabilities</h2>
+        <div class="grid-3">
+          <article class="card">
+            <h3>Courses &amp; Progress</h3>
+            <p>Structured Course → Module → Lesson → Activity → Assessment flows with resume support and completion certificates.</p>
+          </article>
+          <article class="card">
+            <h3>Live Classrooms &amp; Meetings</h3>
+            <p>Voice/video rooms, screen sharing, whiteboards, chat, moderation, breakout rooms, and consent-based recording.</p>
+          </article>
+          <article class="card">
+            <h3>Exams, Library &amp; AI</h3>
+            <p>Timed CBT exams, topic analytics, searchable learning resources, workspace tools, and server-guarded AI tutoring.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. Online course discovery -->
+    <section class="section" id="learn">
+      <div class="container">
+        <h2>RIPPLE Learn — Course Catalogue</h2>
+        <p class="section-lead">Filter and explore courses by subject track and format. Connect your backend database in Stage 3 for live enrollments and progress tracking.</p>
+        <div class="toolbar">
+          <input type="search" id="courseSearch" placeholder="Search courses (e.g., Mathematics, Physics, Study Skills)..." aria-label="Search courses" />
+          <select id="courseCategory" aria-label="Filter by category">
+            <option value="all">All Categories</option>
+            <option value="STEM">STEM</option>
+            <option value="Languages">Languages</option>
+            <option value="Exam Prep">Exam Prep</option>
+          </select>
+        </div>
+        <div class="grid-3" id="courseList">
+          <article class="card course-item" data-category="STEM" data-title="Foundations of Applied Mathematics">
+            <span class="badge">STEM</span>
+            <h3>Foundations of Applied Mathematics</h3>
+            <p>Structured modules, practice quizzes, and step-by-step problem sets.</p>
+          </article>
+          <article class="card course-item" data-category="Exam Prep" data-title="Structured Examination Readiness">
+            <span class="badge">Exam Prep</span>
+            <h3>Structured Examination Readiness</h3>
+            <p>Timed mock drills, syllabus pacing, and performance review workflows.</p>
+          </article>
+          <article class="card course-item" data-category="Languages" data-title="Academic Writing &amp; Comprehension">
+            <span class="badge">Languages</span>
+            <h3>Academic Writing &amp; Comprehension</h3>
+            <p>Guided reading, structured essays, and tutor feedback loops.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. Live classroom demonstration -->
+    <section class="section section-alt" id="meet">
+      <div class="container">
+        <h2>RIPPLE Meet &amp; Virtual Classrooms</h2>
+        <p class="section-lead">
+          Designed for one-to-one tutoring, group study, and full classes. Real audio/video media streams require configuring a live RTC provider (such as LiveKit, Daily, or 100ms) in Stage 4—never simulated with fake media streams.
+        </p>
+      </div>
+    </section>
+
+    <!-- 7. Voice and video learning introduction -->
+    <section class="section" id="voice-video">
+      <div class="container">
+        <h2>Voice, Video &amp; Screen Collaboration</h2>
+        <p class="section-lead">
+          Supports device selection, camera/mic toggles, screen/window/tab sharing, live chat, polls, Q&amp;A, and host moderation controls once connected to real-time communication infrastructure.
+        </p>
+      </div>
+    </section>
+
+    <!-- 8. AI learning assistant introduction -->
+    <section class="section section-alt" id="ai">
+      <div class="container">
+        <h2>RIPPLE AI Learning Assistant</h2>
+        <p class="section-lead">
+          Modular AI study support across Mathematics, English, Physics, Chemistry, Biology, Computer Science, and more, with <strong>Beginner</strong>, <strong>Intermediate</strong>, <strong>Advanced</strong>, and <strong>Examination-focused</strong> modes. API keys stay strictly on the server with rate and budget controls.
+        </p>
+      </div>
+    </section>
+
+    <!-- 9. Examination preparation -->
+    <section class="section" id="exams">
+      <div class="container">
+        <h2>RIPPLE Exams — CBT &amp; Assessments</h2>
+        <p class="section-lead">
+          Supports JAMB, WAEC, NECO, Post-UTME, school exams, university assessments, and custom practice tests with countdown timers, answer autosave, automatic/manual marking, and topic-by-topic analysis.
+        </p>
+      </div>
+    </section>
+
+    <!-- 10. Digital library -->
+    <section class="section section-alt" id="library">
+      <div class="container">
+        <h2>RIPPLE Library — Digital Resource Centre</h2>
+        <p class="section-lead">
+          Organizes e-books, PDFs, study notes, recorded lessons, audio/video resources, and research materials with search, bookmarks, reading lists, and copyright-aware access controls.
+        </p>
+      </div>
+    </section>
+
+    <!-- 11. Student and teacher solutions -->
+    <section class="section" id="solutions-individuals">
+      <div class="container">
+        <h2>Solutions for Students, Teachers &amp; Tutors</h2>
+        <div class="grid-2">
+          <article class="card">
+            <h3>For Students &amp; Learners</h3>
+            <p>Track enrolled courses, assignments, CBT results, study planners, saved library items, community discussions, and verified certificates.</p>
+          </article>
+          <article class="card">
+            <h3>For Teachers, Tutors &amp; Course Creators</h3>
+            <p>Build courses and question banks, run live classes, grade assignments, manage attendance, and track learner progress.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- 12. School and institutional solutions -->
+    <section class="section section-alt" id="schools">
+      <div class="container">
+        <h2>School &amp; Institutional Management</h2>
+        <p class="section-lead">
+          Manage departments, classes, subjects, timetables, teachers, students, authorized parent access, institutional exams, school subscriptions, and billing from one hub.
+        </p>
+      </div>
+    </section>
+
+    <!-- 13. Pricing and subscription plans -->
+    <section class="section" id="pricing">
+      <div class="container">
+        <h2>Plans &amp; Subscriptions</h2>
+        <p class="section-lead">Transparent tier structure for learners, educators, and schools. Paid checkouts and recurring billing activate in Stage 7 with server-side payment verification.</p>
+        <div class="grid-3">
+          <article class="card">
+            <h3>Learner &amp; Free</h3>
+            <p class="price">Free / Tiered</p>
+            <p>Access eligible free courses, study planner, and core learning workspace.</p>
+          </article>
+          <article class="card featured">
+            <h3>Educator &amp; Pro</h3>
+            <p class="price">Subscription</p>
+            <p>Course authoring, question banks, live teaching tools, and progress analytics.</p>
+          </article>
+          <article class="card">
+            <h3>School &amp; Institution</h3>
+            <p class="price">Custom / Institutional</p>
+            <p>Multi-role school management, timetables, exam oversight, and billing controls.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- 14. Testimonials using genuine testimonials only -->
+    <section class="section section-alt" id="testimonials">
+      <div class="container">
+        <h2>Verified Testimonials</h2>
+        <p class="section-lead">
+          No fabricated or placeholder testimonials are displayed. Publish verified feedback here once collected from real platform users.
+        </p>
+      </div>
+    </section>
+
+    <!-- 15. Frequently asked questions -->
+    <section class="section" id="faq">
+      <div class="container">
+        <h2>Frequently Asked Questions</h2>
+        <div class="faq-list">
+          <details class="card">
+            <summary>Who is RIPPLE by DIMA built for?</summary>
+            <p>Individual students, parents/guardians, private tutors, teachers, course creators, schools, colleges, universities, and training centres.</p>
+          </details>
+          <details class="card">
+            <summary>Are live video calls and AI tools active out of the box?</summary>
+            <p>They are structured into the platform roadmap and UI shells, and become operational once configured with real RTC and server-side AI credentials in their respective build stages.</p>
+          </details>
+          <details class="card">
+            <summary>How are payments and user data protected?</summary>
+            <p>Secrets remain on the server, passwords use strong hashing in the backend auth stage, and payments require server-side verification and webhook validation.</p>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <!-- 16. Contact and support -->
+    <section class="section section-alt" id="contact">
+      <div class="container">
+        <h2>Contact &amp; Support</h2>
+        <p class="section-lead">Need onboarding help for your school, tutoring practice, or institution? Reach out via DIMA support channels.</p>
+        <form class="card contact-form" id="contactForm">
+          <div class="form-row">
+            <label>Your Name <input type="text" name="name" required placeholder="Full name" /></label>
+            <label>Email Address <input type="email" name="email" required placeholder="you@example.com" /></label>
+          </div>
+          <label>Message <textarea name="message" rows="4" required placeholder="How can RIPPLE by DIMA help?"></textarea></label>
+          <button class="btn btn-primary" type="submit">Send Inquiry</button>
+          <p class="form-status" id="contactStatus" role="status"></p>
+        </form>
+      </div>
+    </section>
+
+    <!-- Initial Role Dashboard Preview Shell -->
+    <section class="section" id="dashboard-preview">
+      <div class="container">
+        <h2>Role-Based Dashboard Shells (Stage 1 Scaffold)</h2>
+        <p class="section-lead">Switch roles to inspect the structural layout before wiring live Stage 2 authentication and database records (zero fake metrics).</p>
+        <div class="role-tabs" role="tablist">
+          <button class="tab-btn active" data-dash="student">Student</button>
+          <button class="tab-btn" data-dash="teacher">Teacher / Tutor</button>
+          <button class="tab-btn" data-dash="school">School</button>
+          <button class="tab-btn" data-dash="admin">Administrator</button>
+        </div>
+        <div class="card dash-shell" id="dashShell"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- 17. Footer -->
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div>
+        <strong>RIPPLE by DIMA</strong> — LEARN. CONNECT. GROW.
+        <p class="muted">The Future of Digital Learning.</p>
+      </div>
+      <div class="footer-links">
+        <a href="#top">Top</a>
+        <a href="#learn">Learn</a>
+        <a href="#exams">Exams</a>
+        <a href="#pricing">Pricing</a>
+        <a href="#contact">Support</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Auth Modal (Stage 1 UI Scaffold — Wire to Backend in Stage 2) -->
+  <div class="modal-backdrop" id="authModal" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="authModalTitle">
+      <button class="modal-close" id="closeModal" aria-label="Close modal">&times;</button>
+      <h2 id="authModalTitle">Sign In to RIPPLE</h2>
+      <p class="muted small">Stage 1 UI scaffold: connects to real authentication endpoints in Stage 2.</p>
+
+      <div class="modal-switch">
+        <button class="btn btn-sm btn-primary" id="switchToLogin">Sign In</button>
+        <button class="btn btn-sm btn-outline" id="switchToRegister">Create Account</button>
+      </div>
+
+      <form id="loginForm" class="auth-form">
+        <label>Email or Username <input type="text" name="identifier" required /></label>
+        <label>Password
+          <div class="pw-row">
+            <input type="password" name="password" id="loginPassword" required />
+            <button type="button" class="btn btn-sm btn-outline" id="togglePw">Show</button>
+          </div>
+        </label>
+        <label class="checkbox-row"><input type="checkbox" name="remember" /> Remember me</label>
+        <button class="btn btn-primary" type="submit">Sign In</button>
+        <p class="form-status" id="loginStatus" role="status"></p>
+      </form>
+
+      <form id="registerForm" class="auth-form" hidden>
+        <label>Account Type
+          <select name="accountType" id="accountTypeSelect">
+            <option value="Student">Student</option>
+            <option value="Teacher">Teacher</option>
+            <option value="Tutor">Tutor</option>
+            <option value="Course Creator">Course Creator</option>
+            <option value="School">School</option>
+            <option value="Institution Administrator">Institution Administrator</option>
+            <option value="Parent or Guardian">Parent or Guardian</option>
+          </select>
+        </label>
+        <label>Full Name / Contact Name <input type="text" name="fullName" required /></label>
+        <label>Email Address <input type="email" name="email" required /></label>
+        <label>Phone Number <input type="tel" name="phone" required /></label>
+        <div id="dynamicRoleFields" class="dynamic-fields"></div>
+        <label>Password <input type="password" name="password" required minlength="8" /></label>
+        <label>Confirm Password <input type="password" name="confirmPassword" required minlength="8" /></label>
+        <button class="btn btn-primary" type="submit">Create Account</button>
+        <p class="form-status" id="registerStatus" role="status"></p>
+      </form>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
