@@ -16,8 +16,10 @@ The repository contains the public landing page, PWA shell and the first account
 - `assets/auth.js`, `assets/app.js`, `assets/auth.css` — account interface behavior and styles.
 - `assets/ripple-config.js` — public Supabase and Turnstile configuration placeholders; never place secrets here.
 - `supabase/migrations/001_initial_identity.sql` — initial profile, institution membership and row-level security schema.
+- `supabase/migrations/002_learning_assessment.sql` — courses, lessons, assignments, exams, meetings, library, notifications and payment ledger schema.
 - `docs/ARCHITECTURE.md` — repository audit and target architecture.
 - `docs/PHASE-2-SETUP.md` — required Supabase, Turnstile, OTP and deployment setup.
+- `docs/PHASE-3-DATA-MODEL.md` — learning, exam and collaboration data model.
 - `sw.js` — PWA service worker; account pages and runtime configuration are excluded from offline caching.
 
 ## Recommended production architecture

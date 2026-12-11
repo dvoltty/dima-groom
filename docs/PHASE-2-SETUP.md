@@ -29,17 +29,18 @@ This phase adds the first account-access implementation. It is designed for the 
 
 ### 3. Configure six-digit email verification
 
-1. In Supabase Dashboard → Authentication → Email Templates, edit the Confirm signup template.
-2. Configure the template to display the one-time code using `{{ .Token }}` (not only a confirmation URL).
-3. Ensure email confirmations are enabled and the email provider is configured for production delivery.
-4. Add the deployed RIPPLE URL to Authentication → URL Configuration → Site URL and allowed redirect URLs.
-5. Signup confirmation uses `verifyOtp({ email, token, type: 'signup' })`. Passwordless sign-in uses `signInWithOtp` followed by `verifyOtp({ email, token, type: 'email' })`.
+1. In Supabase Dashboard → Authentication → Email Templates, edit the Confirm signup template and configure it to display the one-time code using `{{ .Token }}`.
+2. Edit the Magic Link template and also display `{{ .Token }}` so passwordless sign-in sends a six-digit code rather than requiring a link click.
+3. Keep the Reset Password template's recovery link (`{{ .ConfirmationURL }}`) and allow it to redirect to the configured `reset-password.html` page.
+4. Ensure email confirmations are enabled and the email provider is configured for production delivery.
+5. Add the full deployed RIPPLE URL to Authentication → URL Configuration → Site URL and allowed redirect URLs.
+6. Signup confirmation uses `verifyOtp({ email, token, type: 'signup' })`. Passwordless sign-in uses `signInWithOtp` followed by `verifyOtp({ email, token, type: 'email' })`.
 
 Six-digit email verification/sign-in is separate from Turnstile. Turnstile checks automated abuse; the email OTP proves access to the email address. Password-based sign-in is also available.
 
 ### 4. Apply the database migration
 
-Run `supabase/migrations/001_initial_identity.sql` in Supabase SQL Editor (or through your migrations workflow). Verify the `profiles`, `institutions`, `institution_memberships` and `platform_roles` tables exist and RLS is enabled.
+Run `supabase/migrations/001_initial_identity.sql` and then `supabase/migrations/002_learning_assessment.sql` in Supabase SQL Editor (or through your migrations workflow). Verify the identity, learning, assessment and institution tables exist and RLS is enabled. Review [PHASE-3-DATA-MODEL.md](./PHASE-3-DATA-MODEL.md) before applying the second migration.
 
 The Auth trigger creates a profile row when a new Supabase Auth user is created. Institution memberships and privileged platform roles must be provisioned by a trusted administrator. Do not allow a browser user to grant themselves admin/owner access.
 
@@ -55,7 +56,7 @@ The Auth trigger creates a profile row when a new Supabase Auth user is created.
 - The Supabase publishable/anon key is intended for browser use; database RLS is mandatory.
 - Never expose Supabase service-role keys, Turnstile secrets, Paystack secrets, LiveKit API secrets or email provider secrets.
 - Browser metadata `requested_account_type` is only a request/preference. It is not an authorization role. Actual institution membership and platform roles are managed server-side.
-- The initial migration does not implement course, exam, payments, chat or conferencing tables.
+- The migrations establish core course, assignment, exam, meeting, library, notification and payment-ledger tables, but do not yet implement the user-facing workflows, payment verification, conferencing tokens or messaging delivery.
 - The starter dashboard is not yet a student/teacher/admin feature dashboard; it is a protected session/profile shell. Password reset and six-digit email-code sign-in require the matching Supabase email templates and redirect allowlist.
 - Email provider rate limits, sender-domain authentication and deliverability must be configured before inviting real users.
 
