@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://dvoltty.github.io/dima-groom/sitemap.xml
