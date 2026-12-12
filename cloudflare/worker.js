@@ -120,13 +120,13 @@ async function handle(request, env) {
 
   if (url.pathname === "/api/register" && request.method === "POST") {
     let data; try { data = await body(request); } catch { return json({ error: "Invalid request." }, 400, headers); }
-    const fullName = String(data.name || "").trim().replace(/\\s+/g, " ");
+    const fullName = String(data.name || "").trim().replace(/\s+/g, " ");
     const username = String(data.username || "").trim().toLowerCase();
     const email = String(data.email || "").trim().toLowerCase();
     const phone = String(data.phone || "").trim();
     const password = data.password;
     const role = String(data.role || "");
-    if (fullName.length < 2 || fullName.length > 100 || !/^[a-z0-9][a-z0-9._]{2,23}$/.test(username) || !validEmail(email) || !validPassword(password) || (phone && (phone.length > 24 || !/^\\+?[0-9()\\s.-]{7,24}$/.test(phone))) || !ALLOWED_ROLES.has(role) || data.acceptTerms !== true)
+    if (fullName.length < 2 || fullName.length > 100 || !/^[a-z0-9][a-z0-9._]{2,23}$/.test(username) || !validEmail(email) || !validPassword(password) || (phone && (phone.length > 24 || !/^\+?[0-9()\s.-]{7,24}$/.test(phone))) || !ALLOWED_ROLES.has(role) || data.acceptTerms !== true)
       return json({ error: "Check your details. Use a valid email, a valid username, a password of at least 10 characters and accept the terms." }, 400, headers);
     if (!await allowAttempt(env, email, request.headers.get("CF-Connecting-IP"), 6))
       return json({ error: "Too many account requests. Please wait 15 minutes and try again." }, 429, headers);
