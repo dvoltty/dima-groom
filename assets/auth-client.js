@@ -42,5 +42,6 @@ if(protectedRoles[currentPage]){
  }).catch(()=>location.replace("./login.html"));
 }
 if(currentPage==="admin-dashboard.html"){location.replace("./login.html");}
-\ndocument.querySelectorAll("[data-signout]").forEach(btn=>btn.addEventListener("click",async()=>{try{await call("/api/logout",{});}finally{location.assign("./login.html");}}));
+
+document.querySelectorAll("[data-signout]").forEach(btn=>btn.addEventListener("click",async()=>{try{await call("/api/logout",{});}finally{location.assign("./login.html");}}));
 })();
