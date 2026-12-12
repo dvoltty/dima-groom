@@ -39,8 +39,10 @@ async function protect(){
 function setupHome(){
  document.querySelectorAll("form[data-account-form]").forEach(form=>{
   const kind=form.dataset.accountForm;
+  if(kind==="signup"){form.querySelectorAll(".account-form-grid label").forEach(el=>{if(!el.querySelector("select[name=role]"))el.hidden=true});form.querySelector(".account-check")?.setAttribute("hidden","");}
   if(kind==="recover"){form.addEventListener("submit",e=>{e.preventDefault();const out=form.querySelector(".account-feedback");if(out)out.textContent="Password recovery is handled by DIMA ONE. Use the DIMA ONE recovery option when it becomes available.";});return}
   if(kind==="login"){
+   form.querySelectorAll("label").forEach(el=>el.hidden=true);
    const label=document.createElement("label");label.textContent="Your GROOM workspace";
    const select=document.createElement("select");select.name="groomRole";select.innerHTML='<option value="student">Student</option><option value="teacher">Teacher / Educator</option><option value="tutor">Tutor</option><option value="school">School / Institution</option>';label.append(select);form.insertBefore(label,form.querySelector("button[type=submit]"));
   }
