@@ -118,6 +118,8 @@ async function handle(request, env) {
   if (request.method !== "GET" && request.method !== "POST") return json({ error: "Method not allowed." }, 405, headers);
   if (request.method === "POST" && origin !== env.ALLOWED_ORIGIN) return json({ error: "Request origin could not be verified." }, 403, headers);
 
+  if (url.pathname === "/api/status" && request.method === "GET") return json({ registrationAvailable: !!(env.RESEND_API_KEY && env.MAIL_FROM && env.APP_ORIGIN), message: "Account creation is temporarily unavailable while secure email verification is being configured." }, 200, headers);
+
   if (url.pathname === "/api/register" && request.method === "POST") {
     let data; try { data = await body(request); } catch { return json({ error: "Invalid request." }, 400, headers); }
     const fullName = String(data.name || "").trim().replace(/\s+/g, " ");
