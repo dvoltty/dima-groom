@@ -2,7 +2,9 @@
 CREATE TABLE IF NOT EXISTS users (
   id TEXT PRIMARY KEY,
   full_name TEXT NOT NULL,
+  username TEXT COLLATE NOCASE UNIQUE,
   email TEXT NOT NULL COLLATE NOCASE UNIQUE,
+  phone TEXT,
   requested_role TEXT NOT NULL CHECK (requested_role IN ('student','teacher','tutor','school')),
   password_hash TEXT NOT NULL,
   password_salt TEXT NOT NULL,
