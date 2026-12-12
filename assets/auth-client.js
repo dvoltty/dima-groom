@@ -36,12 +36,23 @@ async function protect(){
   document.dispatchEvent(new CustomEvent("groom:authenticated",{detail:{user,role}}));
  }catch{sessionStorage.removeItem("dima_one_session");location.replace("./login.html")}
 }
+function setupHome(){
+ document.querySelectorAll("form[data-account-form]").forEach(form=>{
+  const kind=form.dataset.accountForm;
+  if(kind==="recover"){form.addEventListener("submit",e=>{e.preventDefault();const out=form.querySelector(".account-feedback");if(out)out.textContent="Password recovery is handled by DIMA ONE. Use the DIMA ONE recovery option when it becomes available.";});return}
+  if(kind==="login"){
+   const label=document.createElement("label");label.textContent="Your GROOM workspace";
+   const select=document.createElement("select");select.name="groomRole";select.innerHTML='<option value="student">Student</option><option value="teacher">Teacher / Educator</option><option value="tutor">Tutor</option><option value="school">School / Institution</option>';label.append(select);form.insertBefore(label,form.querySelector("button[type=submit]"));
+  }
+  form.addEventListener("submit",e=>{e.preventDefault();const role=kind==="signup"?form.elements.role?.value:form.elements.groomRole?.value;if(!role){const out=form.querySelector(".account-feedback");if(out)out.textContent="Please choose your GROOM workspace.";return}start(kind==="signup"?"signup":"login",role)});
+ });
+}
 function setupLogin(){
  const page=location.pathname.split("/").pop();if(page!=="login.html")return;
  const form=document.querySelector("#account-form");if(!form)return;
  form.innerHTML='<label>Your GROOM workspace<select name="role" required><option value="student">Student</option><option value="teacher">Teacher / Educator</option><option value="tutor">Tutor</option><option value="school">School / Institution</option></select></label><button class="btn btn-primary" type="submit">Continue with DIMA ONE</button><p class="form-feedback" role="status">Use your existing DIMA ONE account. You will return here after sign-in.</p>';
  form.addEventListener("submit",e=>{e.preventDefault();start("login",form.elements.role.value)});
 }
-document.addEventListener("DOMContentLoaded",()=>{callback();setupLogin();protect()});
+document.addEventListener("DOMContentLoaded",()=>{callback();setupHome();setupLogin();protect()});
 window.DIMA_GROOM_SSO={start};
 })();
