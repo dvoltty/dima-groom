@@ -98,7 +98,7 @@ async function createSession(env, user) {
 async function currentUser(request, env) {
   const raw = getCookie(request);
   if (!raw) return null;
-  const row = await env.DB.prepare("SELECT u.id,u.full_name,u.email,u.requested_role,u.email_verified_at FROM sessions s JOIN users u ON u.id=s.user_id WHERE s.token_hash=? AND s.expires_at>?")
+  const row = await env.DB.prepare("SELECT u.id,u.full_name,u.username,u.phone,u.email,u.requested_role,u.email_verified_at FROM sessions s JOIN users u ON u.id=s.user_id WHERE s.token_hash=? AND s.expires_at>?")
     .bind(await digest(raw), new Date().toISOString()).first();
   return row || null;
 }
@@ -120,20 +120,27 @@ async function handle(request, env) {
 
   if (url.pathname === "/api/register" && request.method === "POST") {
     let data; try { data = await body(request); } catch { return json({ error: "Invalid request." }, 400, headers); }
-    const fullName = String(data.name || "").trim().replace(/\s+/g, " ");
+    const fullName = String(data.name || "").trim().replace(/\\s+/g, " ");
+    const username = String(data.username || "").trim().toLowerCase();
     const email = String(data.email || "").trim().toLowerCase();
+    const phone = String(data.phone || "").trim();
     const password = data.password;
     const role = String(data.role || "");
-    if (fullName.length < 2 || fullName.length > 100 || !validEmail(email) || !validPassword(password) || !ALLOWED_ROLES.has(role) || data.acceptTerms !== true)
-      return json({ error: "Check your details. Use a valid email, a password of at least 10 characters and accept the terms." }, 400, headers);
+    if (fullName.length < 2 || fullName.length > 100 || !/^[a-z0-9][a-z0-9._]{2,23}$/.test(username) || !validEmail(email) || !validPassword(password) || (phone && (phone.length > 24 || !/^\\+?[0-9()\\s.-]{7,24}$/.test(phone))) || !ALLOWED_ROLES.has(role) || data.acceptTerms !== true)
+      return json({ error: "Check your details. Use a valid email, a valid username, a password of at least 10 characters and accept the terms." }, 400, headers);
     if (!await allowAttempt(env, email, request.headers.get("CF-Connecting-IP"), 6))
       return json({ error: "Too many account requests. Please wait 15 minutes and try again." }, 429, headers);
     if (!env.RESEND_API_KEY || !env.MAIL_FROM || !env.APP_ORIGIN) return json({ error: "Account creation is temporarily unavailable while secure email verification is being configured." }, 503, headers);
+    const existingUsername = await env.DB.prepare("SELECT id FROM users WHERE username=?").bind(username).first();
+    if (existingUsername) return json({ error: "That username is already taken. Please choose another." }, 409, headers);
     const id = crypto.randomUUID(), now = new Date().toISOString(), pw = await passwordHash(password);
     try {
-      await env.DB.prepare("INSERT INTO users (id,full_name,email,requested_role,password_hash,password_salt,password_iterations,created_at,updated_at) VALUES (?,?,?,?,?,?,?,?,?)")
-        .bind(id, fullName, email, role, pw.hash, pw.salt, pw.iterations, now, now).run();
-    } catch { return json({ error: "An account with this email may already exist." }, 409, headers); }
+      await env.DB.prepare("INSERT INTO users (id,full_name,username,email,phone,requested_role,password_hash,password_salt,password_iterations,created_at,updated_at) VALUES (?,?,?,?,?,?,?,?,?,?,?)")
+        .bind(id, fullName, username, email, phone || null, role, pw.hash, pw.salt, pw.iterations, now, now).run();
+    } catch {
+      const duplicate = await env.DB.prepare("SELECT id FROM users WHERE email=? OR username=?").bind(email, username).first();
+      return duplicate ? json({ error: "An account with this email or username already exists." }, 409, headers) : json({ error: "We could not create your account. Please try again." }, 400, headers);
+    }
     try {
       await issueEmailToken(env, { id, full_name: fullName, email }, "verify_email");
     } catch {
@@ -164,7 +171,7 @@ async function handle(request, env) {
     const since = new Date(Date.now() - 15 * 60 * 1000).toISOString();
     const attempts = await env.DB.prepare("SELECT COUNT(*) AS n FROM auth_attempts WHERE created_at>? AND (email_digest=? OR ip_digest=?)").bind(since, emailDigest, ipDigest).first();
     if ((attempts?.n || 0) >= 12) return json({ error: "Too many attempts. Please wait 15 minutes and try again." }, 429, headers);
-    const user = await env.DB.prepare("SELECT id,full_name,email,requested_role,password_hash,password_salt,password_iterations,email_verified_at FROM users WHERE email=?").bind(email).first();
+    const user = await env.DB.prepare("SELECT id,full_name,username,phone,email,requested_role,password_hash,password_salt,password_iterations,email_verified_at FROM users WHERE email=?").bind(email).first();
     const candidate = user ? await passwordHash(password, user.password_salt, user.password_iterations) : await passwordHash(password, "AAAAAAAAAAAAAAAAAAAAAA", PBKDF2_ITERATIONS);
     if (!user || !constantTimeEqual(candidate.hash, user.password_hash)) {
       await env.DB.prepare("INSERT INTO auth_attempts (id,email_digest,ip_digest,created_at) VALUES (?,?,?,?)").bind(crypto.randomUUID(), emailDigest, ipDigest, new Date().toISOString()).run();
@@ -173,7 +180,7 @@ async function handle(request, env) {
     if (!user.email_verified_at) return json({ error: "Please verify your email before signing in." }, 403, headers);
     await env.DB.prepare("DELETE FROM auth_attempts WHERE created_at<?").bind(since).run();
     const token = await createSession(env, user);
-    return json({ ok: true, user: { id: user.id, name: user.full_name, email: user.email, role: user.requested_role } }, 200, { ...headers, "set-cookie": cookie(token, SESSION_TTL_SECONDS) });
+    return json({ ok: true, user: { id: user.id, name: user.full_name, username: user.username, phone: user.phone, email: user.email, role: user.requested_role } }, 200, { ...headers, "set-cookie": cookie(token, SESSION_TTL_SECONDS) });
   }
 
   if (url.pathname === "/api/me" && request.method === "GET") {
