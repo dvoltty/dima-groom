@@ -19,7 +19,7 @@ async function callback(){
  try{
   const r=await fetch(API+"/oauth/token",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({client_id:CLIENT,redirect_uri:REDIRECT,code,code_verifier:verifier})});
   const d=await r.json().catch(()=>({}));if(!r.ok||!d.access_token)throw Error(d.error||"DIMA ONE could not complete sign-in.");
-  sessionStorage.setItem("dima_one_session",d.access_token);sessionStorage.removeItem("groom_pkce_verifier");sessionStorage.removeItem("groom_oauth_state");
+  (localStorage.getItem("dima_one_session")?localStorage:sessionStorage).setItem("dima_one_session",d.access_token);sessionStorage.removeItem("groom_pkce_verifier");sessionStorage.removeItem("groom_oauth_state");
   await api("/api/me",d.access_token);
   const role=sessionStorage.getItem("groom_pending_role")||"student";
   location.replace("./"+({student:"student-dashboard.html",teacher:"teacher-dashboard.html",tutor:"tutor-dashboard.html",school:"school-dashboard.html"}[role]||"student-dashboard.html"));
@@ -29,12 +29,12 @@ function destination(role){return ({student:"student-dashboard.html",teacher:"te
 async function protect(){
  const page=location.pathname.split("/").pop(),roles={"student-dashboard.html":"student","teacher-dashboard.html":"teacher","tutor-dashboard.html":"tutor","school-dashboard.html":"school"};
  if(!roles[page]&&page!=="admin-dashboard.html")return;
- const token=sessionStorage.getItem("dima_one_session");if(!token){location.replace("./login.html");return}
+ const token=localStorage.getItem("dima_one_session")||sessionStorage.getItem("dima_one_session");if(!token){location.replace("./login.html");return}
  try{const {user}=await api("/api/me",token);if(!user)throw Error("Session unavailable");
   const role=sessionStorage.getItem("groom_pending_role")||"student";
   if(roles[page]&&roles[page]!==role){location.replace("./"+destination(role));return}
   document.dispatchEvent(new CustomEvent("groom:authenticated",{detail:{user,role}}));
- }catch{sessionStorage.removeItem("dima_one_session");location.replace("./login.html")}
+ }catch{localStorage.removeItem("dima_one_session");sessionStorage.removeItem("dima_one_session");location.replace("./login.html")}
 }
 function setupHome(){
  document.querySelectorAll("form[data-account-form]").forEach(form=>{
