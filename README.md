@@ -14,6 +14,8 @@ The GitHub Pages site is published from the repository's `main` branch.
 - Protected role-specific dashboard routes that load the signed-in DIMA ONE profile.
 - GROOM profile page and sign-out control.
 - GROOM Meet room creation and joining using random room codes.
+- GROOM Messages with persistent one-to-one and group conversations, message history, unread counts and read markers; conversation access is checked by the server against the signed-in identity.
+- Messaging backend deployed as the `groom-chat-api` Cloudflare Worker, with conversation and message records stored in the GROOM D1 database.
 - Live audio/video, screen sharing, participant controls and in-meeting chat through the public Jitsi Meet service.
 - PWA shell and refreshed service-worker cache.
 
@@ -21,7 +23,7 @@ The GitHub Pages site is published from the repository's `main` branch.
 
 - GROOM Meet currently uses the public `meet.jit.si` service. Anyone who receives a room invitation may be able to enter. Do not use public rooms for confidential, sensitive or safeguarding-related sessions. A managed conferencing provider with server-issued access tokens, host controls and a dedicated privacy configuration is required for production school use.
 - The current dashboard displays the signed-in identity and workspace. Course enrolments, timetables, attendance, assignments, CBT results and school administration are not yet connected to live GROOM data.
-- Persistent WhatsApp-style direct messaging, contacts, typing indicators and read receipts are not yet implemented. The current in-meeting chat is provided by Jitsi.
+- GROOM Messages currently supports text-only direct and group conversations. It refreshes messages by polling; live typing/presence, attachments, voice notes, push notifications, blocking/reporting, and end-to-end encryption are not implemented. Do not use it for highly sensitive communications.
 - Password recovery is not currently enabled by DIMA ONE. Contact DIMA support for account recovery assistance.
 - GROOM's separate Cloudflare authentication Worker remains available as an earlier backend implementation but is not the active sign-in path. GROOM currently uses the registered DIMA ONE identity client.
 
