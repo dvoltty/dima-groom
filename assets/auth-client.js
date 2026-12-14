@@ -17,7 +17,7 @@ async function callback(){
  history.replaceState(null,"",location.pathname+location.hash);
  if(!state||!expected||state!==expected||!verifier){alert("Your secure DIMA ONE sign-in could not be verified. Please try again.");return}
  try{
-  const r=await fetch(API+"/oauth/token",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({client_id:CLIENT,redirect_uri:REDIRECT,code,code_verifier:verifier})});
+  const r=await fetch(API+"/oauth/token",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({client_id:CLIENT,redirect_uri:REDIRECT,code,code_verifier:verifier,rememberMe:!!localStorage.getItem("dima_one_session")})});
   const d=await r.json().catch(()=>({}));if(!r.ok||!d.access_token)throw Error(d.error||"DIMA ONE could not complete sign-in.");
   (localStorage.getItem("dima_one_session")?localStorage:sessionStorage).setItem("dima_one_session",d.access_token);sessionStorage.removeItem("groom_pkce_verifier");sessionStorage.removeItem("groom_oauth_state");
   await api("/api/me",d.access_token);
