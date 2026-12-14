@@ -8,7 +8,7 @@ function cleanRoom(s){return String(s||"").toUpperCase().replace(/[^A-Z0-9-]/g,"
 function inviteUrl(room){const u=new URL(location.href);u.search="";u.hash="";u.searchParams.set("room",room);return u.toString();}
 async function launch(room){
  if(!window.GROOM_AUTH){setMessage("The secure account service is still loading. Please try again.");return;}
- let user;try{user=await window.GROOM_AUTH.getUser();}catch{location.href="./login.html";return;}
+ let user;try{user=await window.GROOM_AUTH.getUser();}catch{sessionStorage.setItem("groom_return_to",location.pathname+location.search);location.href="./login.html";return;}
  currentRoom=cleanRoom(room);if(!currentRoom){setMessage("Enter a valid meeting code.");return;}
  if(api){api.dispose();api=null;}
  $("#meet-lobby").hidden=true;roomBox.classList.add("active");$("#meet-room-code").textContent=currentRoom;
