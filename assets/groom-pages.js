@@ -28,7 +28,7 @@ register:["Create a Free Account","Join GROOM as a student, educator, tutor or i
 "forgot-password":["Account Recovery","Recover access to your GROOM account.","Enter your account email and we will send a secure recovery link."]
 };
 const key=document.body.dataset.page||"about",p=pages[key]||pages.about;
-const nav=[["Home","./"],["Learn","./learn.html"],["Live classes","./live-classes.html"],["Classrooms","./classrooms.html"],["Meet","./meet.html"],["AI Tutor","./ai.html"],["Exams","./exams.html"],["Library","./library.html"]];
+const nav=[["Home","./"],["Learn","./learn.html"],["Live classes","./live-classes.html"],["Classrooms","./classrooms.html"],["Meet","./meet.html"],["Messages","./messages.html"],["AI Tutor","./ai.html"],["Exams","./exams.html"],["Library","./library.html"]];
 const header='<header class="site-header"><div class="container navrow"><a class="brand" href="./"><img src="./assets/dima-groom-mark.svg" alt="GROOM"><span>GROOM<small>BY DIMA</small></span></a><nav class="navlinks" aria-label="Main navigation">'+nav.map(x=>'<a href="'+x[1]+'">'+x[0]+'</a>').join("")+'</nav><div class="nav-actions"><a class="btn btn-outline" href="./login.html">Sign in</a><a class="btn btn-primary" href="./register.html">Create free account</a></div><button class="menu-toggle" aria-label="Toggle navigation" aria-expanded="false">☰</button></div></header>';
 const auth=key==="login"||key==="register"||key==="forgot-password";
 const roleOptions='<option value="">Choose your role</option><option value="student">Student</option><option value="teacher">Teacher / Educator</option><option value="tutor">Tutor</option><option value="school">School / Institution</option>';
