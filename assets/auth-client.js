@@ -1,102 +1,30 @@
 (()=>{"use strict";
-const API="https://groom-auth-api.dvoltty.workers.dev";
+const API="https://dima-one-auth.dvoltty.workers.dev";
+const ONE="https://dvoltty.github.io/dimaone/";
+const CLIENT="dima-groom-web";
+const REDIRECT="https://dvoltty.github.io/dima-groom/";
+const TOKEN_KEY="dima_one_app_dima-groom-web_token";
 const routes={student:"student-dashboard.html",teacher:"teacher-dashboard.html",tutor:"tutor-dashboard.html",school:"school-dashboard.html"};
 const $=(s,r=document)=>r.querySelector(s);
-const clean=s=>String(s||"").trim();
-async function request(path,method="GET",data){
- const response=await fetch(API+path,{method,credentials:"include",cache:"no-store",headers:data?{"Content-Type":"application/json"}:{},body:data?JSON.stringify(data):undefined});
- const result=await response.json().catch(()=>({error:"The server returned an unreadable response."}));
- if(!response.ok)throw new Error(result.error||"GROOM could not complete that request.");
- return result;
-}
-function message(form,text,ok=false){
- const out=$("#form-feedback",form)||$(".account-feedback",form)||$("#auth-action-feedback");
- if(out){out.textContent=text;out.dataset.state=ok?"success":"error";}
-}
+const enc=b=>btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/g,"");
+async function challenge(v){return enc(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(v)));}
+function store(){return localStorage.getItem("dima_one_session")?localStorage:sessionStorage;}
+function token(){return localStorage.getItem(TOKEN_KEY)||sessionStorage.getItem(TOKEN_KEY)||"";}
+function saveToken(v){localStorage.removeItem(TOKEN_KEY);sessionStorage.removeItem(TOKEN_KEY);store().setItem(TOKEN_KEY,v);}
+function clearToken(){localStorage.removeItem(TOKEN_KEY);sessionStorage.removeItem(TOKEN_KEY);}
+async function api(path,access=token()){const r=await fetch(API+path,{headers:access?{Authorization:"Bearer "+access}:{},cache:"no-store"});const d=await r.json().catch(()=>({}));if(!r.ok||!d.user&&path==="/api/me")throw Error(d.error||"DIMA ONE could not verify your account.");return d;}
+async function start(screen,role){sessionStorage.setItem("groom_pending_role",role||"student");const verifier=enc(crypto.getRandomValues(new Uint8Array(48))),state=enc(crypto.getRandomValues(new Uint8Array(32)));sessionStorage.setItem("groom_pkce_verifier",verifier);sessionStorage.setItem("groom_oauth_state",state);const q=new URLSearchParams({client_id:CLIENT,redirect_uri:REDIRECT,state,code_challenge:await challenge(verifier),code_challenge_method:"S256",screen});location.assign(ONE+"?"+q.toString());}
 function destination(role){return "./"+(routes[role]||routes.student);}
-function addSignupFields(form){
- if(!form.elements.username){
-  const label=document.createElement("label");label.innerHTML='Username <input name="username" autocomplete="username" required minlength="3" maxlength="24" pattern="[a-zA-Z0-9][a-zA-Z0-9._]{2,23}" placeholder="e.g. ada_student"><small>3–24 characters; letters, numbers, dots and underscores.</small>';
-  const grid=$(".account-form-grid",form)||$(".field-grid",form);
-  const email=form.elements.email?.closest("label");
-  if(grid&&email)grid.insertBefore(label,email);else form.insertBefore(label,form.querySelector("button"));
- }
- if(!form.elements.phone){
-  const label=document.createElement("label");label.innerHTML='Phone number <span class="copy">(optional)</span><input name="phone" type="tel" autocomplete="tel" placeholder="+234...">';
-  const grid=$(".account-form-grid",form)||$(".field-grid",form);
-  if(grid)grid.append(label);else form.insertBefore(label,form.querySelector("button"));
- }
-}
-function bindForm(form){
- if(form.dataset.groomBound==="yes")return;
- form.dataset.groomBound="yes";
- const kind=form.dataset.accountForm||(form.id==="register-form"?"signup":form.id==="reset-password-form"?"reset":form.id==="account-form"?(document.body.dataset.page==="forgot-password"?"recover":"login"):"");
- if(kind==="signup")addSignupFields(form);
- form.addEventListener("submit",async event=>{
-  event.preventDefault();
-  const button=form.querySelector('button[type="submit"]');if(button){button.disabled=true;button.dataset.oldText=button.textContent;button.textContent="Please wait…";}
-  try{
-   const f=new FormData(form),email=clean(f.get("email")).toLowerCase();
-   if(kind==="signup"){
-    const data={name:clean(f.get("name")),username:clean(f.get("username")).toLowerCase(),phone:clean(f.get("phone")),email,password:String(f.get("password")||""),role:clean(f.get("role")),acceptTerms:!!(f.get("agree")||f.get("acceptTerms"))};
-    if(!data.acceptTerms)throw new Error("Please accept the Terms and Community Guidelines.");
-    const result=await request("/api/register","POST",data);
-    message(form,(result.message||"Account created.")+" Open your email and verify your address before signing in.",true);
-    form.reset();
-   }else if(kind==="login"){
-    const result=await request("/api/login","POST",{email,password:String(f.get("password")||"")});
-    message(form,"Signed in successfully. Opening your GROOM workspace…",true);
-    location.replace(destination(result.user?.requested_role||result.user?.role));
-   }else if(kind==="recover"){
-    const result=await request("/api/forgot-password","POST",{email});
-    message(form,result.message||"If an account exists, a recovery link has been sent.",true);
-   }else if(kind==="reset"){
-    const token=new URLSearchParams(location.search).get("token")||"";
-    const result=await request("/api/reset-password","POST",{token,password:String(f.get("password")||"")});
-    message(form,result.message||"Password updated. Please sign in.",true);
-   }
-  }catch(error){message(form,error.message||"Something went wrong. Please try again.");}
-  finally{if(button){button.disabled=false;button.textContent=button.dataset.oldText||"Continue";}}
- });
-}
-async function checkRegistrationStatus(){
- const forms=[...document.querySelectorAll('form[data-account-form="signup"],#register-form')];
- if(!forms.length)return;
- try{
-  const status=await request("/api/status");
-  if(status.registrationAvailable)return;
-  forms.forEach(form=>{const button=form.querySelector('button[type="submit"]');if(button)button.disabled=true;message(form,"New account registration is temporarily paused while secure email verification is configured. Please try again later.");});
- }catch{}
-}
-async function protectDashboard(){
- const page=location.pathname.split("/").pop();
- if(!Object.values(routes).includes(page))return;
- const token=await request("/api/me");
- const user=token.user||{};
- if(!user.id)throw new Error("Please sign in to open your GROOM workspace.");
- const role=user.requested_role||user.role||"student";
- if(routes[role]&&routes[role]!==page){location.replace(destination(role));return;}
- document.dispatchEvent(new CustomEvent("groom:authenticated",{detail:{user,role}}));
-}
-async function verifyEmail(){
- if(!location.pathname.endsWith("/verify-email.html"))return;
- const token=new URLSearchParams(location.search).get("token");
- if(!token){const out=$("#auth-action-feedback");if(out)out.textContent="This verification link is missing or invalid.";return;}
- try{const r=await request("/api/verify-email","POST",{token});const out=$("#auth-action-feedback");if(out)out.textContent=r.message||"Email verified. You can now sign in.";}
- catch(e){const out=$("#auth-action-feedback");if(out)out.textContent=e.message;}
-}
-async function logout(){
- try{await request("/api/logout","POST",{});}catch{}
- localStorage.removeItem("dima_one_session");sessionStorage.removeItem("dima_one_session");
- location.replace("./login.html");
-}
-function init(){
- document.querySelectorAll("form[data-account-form],#account-form,#register-form,#reset-password-form").forEach(bindForm);
- checkRegistrationStatus();
- verifyEmail();
- protectDashboard().catch(()=>location.replace("./login.html?next="+encodeURIComponent(location.pathname.split("/").pop())));
- document.querySelectorAll("[data-groom-logout]").forEach(b=>b.addEventListener("click",logout));
-}
-window.GROOM_AUTH={api:request,logout,getUser:async()=>{const r=await request("/api/me");return r.user;}};
+function feedback(form,text,ok=false){const out=$("#form-feedback",form)||$(".account-feedback",form)||$("#auth-action-feedback");if(out){out.textContent=text;out.dataset.state=ok?"success":"error";}}
+function addRole(form,name="groomRole"){if(form.elements[name])return;const label=document.createElement("label");label.className="groom-role-field";label.textContent="Your GROOM workspace";const select=document.createElement("select");select.name=name;select.required=true;select.innerHTML='<option value="">Choose your workspace</option><option value="student">Student</option><option value="teacher">Teacher / Educator</option><option value="tutor">Tutor</option><option value="school">School / Institution</option>';label.append(select);const button=form.querySelector('button[type="submit"]');form.insertBefore(label,button);}
+function bind(form,screen){if(form.dataset.groomBound==="yes")return;form.dataset.groomBound="yes";form.addEventListener("submit",async e=>{e.preventDefault();const role=form.elements.role?.value||form.elements.groomRole?.value||sessionStorage.getItem("groom_pending_role")||"student";const button=form.querySelector('button[type="submit"]');if(button){button.disabled=true;button.dataset.old=button.textContent;button.textContent="Opening secure sign-in…";}try{await start(screen,role);}catch(error){feedback(form,error.message||"Could not open DIMA ONE. Please try again.");if(button){button.disabled=false;button.textContent=button.dataset.old||"Continue";}}});}
+async function callback(){const p=new URLSearchParams(location.search),code=p.get("code");if(!code)return false;const state=p.get("state"),expected=sessionStorage.getItem("groom_oauth_state"),verifier=sessionStorage.getItem("groom_pkce_verifier");history.replaceState({},document.title,location.pathname+location.hash);if(!state||!expected||state!==expected||!verifier)throw Error("Your secure sign-in could not be verified. Please try again.");const r=await fetch(API+"/oauth/token",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({client_id:CLIENT,redirect_uri:REDIRECT,code,code_verifier:verifier,rememberMe:!!localStorage.getItem("dima_one_session")})});const d=await r.json().catch(()=>({}));if(!r.ok||!d.access_token)throw Error(d.error||"DIMA ONE could not complete sign-in.");saveToken(d.access_token);sessionStorage.removeItem("groom_pkce_verifier");sessionStorage.removeItem("groom_oauth_state");const result=await api("/api/me",d.access_token);const role=sessionStorage.getItem("groom_pending_role")||result.user?.role||"student";location.replace(destination(role));return true;}
+function setupHome(){document.querySelectorAll("form[data-account-form]").forEach(form=>{const kind=form.dataset.accountForm;if(kind==="signup"){form.querySelectorAll("label").forEach(label=>{if(!label.querySelector('select[name="role"]'))label.hidden=true;});form.querySelector(".account-check")?.setAttribute("hidden","");const intro=$(".account-content .copy");if(intro)intro.textContent="GROOM uses your secure DIMA ONE identity. Choose your workspace and continue to create or access your account.";bind(form,"signup");}else if(kind==="login"){form.querySelectorAll("label").forEach(label=>label.hidden=true);addRole(form);const intro=$(".account-content .copy");if(intro)intro.textContent="Continue with your DIMA ONE account to open your GROOM workspace.";bind(form,"login");}else if(kind==="recover"){form.querySelectorAll("label").forEach(label=>label.hidden=true);const intro=$(".account-content .copy");if(intro)intro.textContent="Password recovery is managed securely by DIMA ONE.";bind(form,"login");}});}
+function setupPageForms(){const page=location.pathname.split("/").pop();if(page==="register.html"){const form=$("#register-form");if(form)bind(form,"signup");}if(page==="login.html"){const form=$("#account-form");if(form){addRole(form,"role");bind(form,"login");}}if(page==="forgot-password.html"){const form=$("#account-form");if(form){form.addEventListener("submit",e=>{e.preventDefault();location.assign(ONE+"?screen=login");});}}}
+async function protect(){const page=location.pathname.split("/").pop();if(!Object.values(routes).includes(page))return;const access=token();if(!access){location.replace("./login.html");return;}try{const {user}=await api("/api/me",access);const role=sessionStorage.getItem("groom_pending_role")||user.role||"student";document.dispatchEvent(new CustomEvent("groom:authenticated",{detail:{user,role}}));}catch{clearToken();location.replace("./login.html");}}
+async function getUser(){const access=token();if(!access)throw Error("Please sign in to your GROOM account.");const d=await api("/api/me",access);return d.user;}
+async function logout(){clearToken();sessionStorage.removeItem("groom_pending_role");location.replace("./login.html");}
+function init(){setupHome();setupPageForms();document.querySelectorAll("[data-groom-logout]").forEach(b=>b.addEventListener("click",logout));protect();callback().catch(error=>{const out=$("#auth-action-feedback");if(out)out.textContent=error.message;});}
+window.GROOM_AUTH={start,api,getUser,logout};
 document.addEventListener("DOMContentLoaded",init);
 })();
