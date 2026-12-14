@@ -2,41 +2,53 @@
 
 **LEARN. CONNECT. GROW.**
 
-A digital learning and virtual collaboration platform for students, teachers, tutors, schools, colleges, universities, families and administrators.
+GROOM is a digital learning and collaboration platform for students, teachers, tutors, schools and institutions.
 
-## Stage 1 status
+## Current implementation
 
-The `groom-stage-1` branch contains the reworked public GROOM website, responsive design system, public information pages, PWA identity and honest account-entry screens. The public pages are static frontend content. Initial student, teacher, tutor, school and administrator dashboard shells are present as empty-state layout previews only; they are not protected or connected to user records yet. Authentication, user accounts, database-backed dashboards, live meetings, AI, CBT, messaging and school operations are not yet connected to production services.
+The GitHub Pages site is published from the repository's `main` branch.
 
-## Frontend
+- Responsive GROOM public website and information pages.
+- GROOM account entry through the registered **DIMA ONE** OAuth client (`dima-groom-web`).
+- Role selection for Student, Teacher, Tutor and School workspaces.
+- Protected role-specific dashboard routes that load the signed-in DIMA ONE profile.
+- GROOM profile page and sign-out control.
+- GROOM Meet room creation and joining using random room codes.
+- Live audio/video, screen sharing, participant controls and in-meeting chat through the public Jitsi Meet service.
+- PWA shell and refreshed service-worker cache.
 
-- Static HTML, CSS and JavaScript; no frontend framework or build step.
-- `index.html` — GROOM by DIMA homepage.
-- `assets/groom.css` — shared responsive design system.
-- `assets/groom.js` — navigation and PWA registration.
-- `assets/groom-pages.js` — reusable public-page renderer.
-- `manifest.webmanifest`, `app-icon.svg`, `sw.js` — PWA shell.
+## Important service limitations
 
-## Recommended target architecture (not yet provisioned)
+- GROOM Meet currently uses the public `meet.jit.si` service. Anyone who receives a room invitation may be able to enter. Do not use public rooms for confidential, sensitive or safeguarding-related sessions. A managed conferencing provider with server-issued access tokens, host controls and a dedicated privacy configuration is required for production school use.
+- The current dashboard displays the signed-in identity and workspace. Course enrolments, timetables, attendance, assignments, CBT results and school administration are not yet connected to live GROOM data.
+- Persistent WhatsApp-style direct messaging, contacts, typing indicators and read receipts are not yet implemented. The current in-meeting chat is provided by Jitsi.
+- Password recovery is not currently enabled by DIMA ONE. Contact DIMA support for account recovery assistance.
+- GROOM's separate Cloudflare authentication Worker remains available as an earlier backend implementation but is not the active sign-in path. GROOM currently uses the registered DIMA ONE identity client.
 
-- Cloudflare Workers with Static Assets for frontend delivery and same-origin APIs.
-- Cloudflare Workers for authenticated API endpoints and server-side business logic.
-- Cloudflare D1 for relational application data, with tenant-aware access controls.
-- Cloudflare Durable Objects for per-classroom real-time coordination where required.
-- Cloudflare R2 private buckets for uploads and recordings.
-- A maintained Workers-compatible authentication library, with email delivery configured separately.
-- Cloudflare Turnstile for bot protection.
-- LiveKit Cloud for real-time audio/video, subject to testing and quota monitoring.
-- A server-side AI provider adapter, disabled until credentials and usage controls are configured.
+## Account flow
 
-## Free-access launch
+1. Select **Create free account** or **Sign in** on GROOM.
+2. Choose the GROOM workspace (Student, Teacher, Tutor or School).
+3. Continue to DIMA ONE to create or access the shared DIMA identity.
+4. DIMA ONE returns the authenticated user to GROOM.
+5. GROOM opens the selected workspace and loads the current account profile.
 
-All available GROOM features are intended to be free at initial launch. No pricing, subscription, premium tier, checkout or payment gateway is part of this build. External infrastructure has usage limits and may incur costs if quotas are exceeded; usage must be monitored and limits configured before public launch.
+OAuth client: `dima-groom-web`
 
-## Security boundaries
+Redirect URI: `https://dvoltty.github.io/dima-groom/`
 
-Never commit API keys, database credentials, session secrets, email provider keys, LiveKit secrets or AI keys. Store secrets as server-side environment secrets. Do not treat a client-selected role or institution ID as authorization. Enforce role and tenant access on the server and database.
+## Local preview
 
-## Deployment
+GROOM is a static HTML/CSS/JavaScript application. Serve the repository root with any local static web server. Camera and microphone access require HTTPS or localhost.
 
-The current published site remains the GitHub Pages default branch until a reviewed change is merged. Cloudflare Pages/Workers resources have not been provisioned for this project. Stage 1 is on a separate branch and is not live.
+## Security and privacy
+
+Never commit API keys, session secrets, email provider credentials or conferencing secrets. The DIMA ONE identity service handles sign-in. The public Jitsi service is an external processor; do not share sensitive meeting links publicly. Server-side permissions, school tenant isolation, audit logging and a managed conferencing deployment are required before using GROOM for sensitive institutional workflows.
+
+## Planned work
+
+1. Persistent direct and group messaging with server-side membership and abuse controls.
+2. Database-backed courses, classrooms, schedules, attendance and assignments.
+3. Managed conferencing with server-issued room tokens, waiting rooms and host moderation.
+4. Password recovery and account support.
+5. Security, accessibility, mobile and cross-browser QA.
