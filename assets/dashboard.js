@@ -6,7 +6,7 @@ const moduleData=[
  ["GROOM Meet","Start a live video class, tutoring session or group study.","meet.html","MEET","Start meeting"],
  ["Classrooms","Organise classes, learners and teaching spaces.","classrooms.html","CLASS","Open classrooms"],
  ["Courses & lessons","Explore structured learning and learning paths.","learn.html","LEARN","Explore courses"],
- ["Messages & community","Stay connected with your learning community.","community-guidelines.html","CHAT","Community"],
+ ["Community guidelines","Read the standards for a safe learning community.","community-guidelines.html","GUIDE","Read guidelines"],
  ["Examinations","Prepare for assessments and review your progress.","exams.html","CBT","Open exams"],
  ["Digital library","Find learning materials and useful resources.","library.html","BOOK","Open library"]
 ];
